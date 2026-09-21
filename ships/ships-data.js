@@ -34,11 +34,22 @@ const STARSHIPS = [
         image: "ships/psy_courier_ship.png"
     },
     {
-        name: "PSY Breadbox",
+        name: "PSY Protrak",
         builder: "Pamaruk Ship Yards",
-        buildYear: "2900",
+        buildYear: "1793",
         type: "Freighter",
         engineClass: "X",
+        shipLengthMetres: "150m",
+        maxWarp: 20,
+        cruiseWarp: 16,
+        image: "ships/psy_protrak.png"
+    },
+    {
+        name: "PSY Breadbox",
+        builder: "Pamaruk Ship Yards",
+        buildYear: "2420",
+        type: "Freighter",
+        engineClass: "X (Twin)",
         shipLengthMetres: "75m",
         maxWarp: 50,
         cruiseWarp: 40,
@@ -46,9 +57,9 @@ const STARSHIPS = [
     },
     {
         name: "TSI General Mk1",
-        builder: "Tarco Group",
+        builder: "Tarco Starship Ind.",
         buildYear: "2707",
-        type: "Transport",
+        type: "Light Cruiser",
         engineClass: "A",
         shipLengthMetres: "50m",
         maxWarp: 60,
