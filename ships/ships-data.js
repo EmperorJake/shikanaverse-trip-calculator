@@ -65,6 +65,42 @@ const STARSHIPS = [
         maxWarp: 60,
         cruiseWarp: 50,
         image: "ships/tsi_general_mk1.png"
+    },
+    // Original configurations from the lore fact files. Cruise is estimated at 80% of maximum warp.
+    {
+        name: "TRS Rangerpolis",
+        builder: "Pamaruk Ship Yards",
+        buildYear: "2843",
+        type: "Cruiser",
+        engineClass: "X",
+        shipLengthMetres: "495m",
+        maxWarp: 100,
+        cruiseWarp: 80,
+        cruiseEstimated: true,
+        image: "ships/trs_rangerpolis.png"
+    },
+    {
+        name: "CCD Black Diamond",
+        builder: "Tarco Starship Ind.",
+        buildYear: "3782",
+        type: "Special Forces Light Cruiser",
+        engineClass: "D",
+        shipLengthMetres: "200m",
+        maxWarp: 300,
+        cruiseWarp: 240,
+        cruiseEstimated: true,
+        image: "ships/ccd_black_diamond.png"
+    },
+    {
+        name: "CDF Capricorn I",
+        builder: "Pamaruk Ship Yards",
+        buildYear: "4321",
+        type: "Ultraheavy Battlecruiser",
+        engineClass: "H1",
+        shipLengthMetres: "13.16 km",
+        maxWarp: 385,
+        cruiseWarp: 308,
+        cruiseEstimated: true,
+        image: "ships/cdf_capricorn_i.png"
     }
-    // Add more starships below this line
 ];

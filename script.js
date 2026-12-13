@@ -199,7 +199,9 @@ function displayCurrentShip() {
     document.getElementById('shipEngineClass').textContent = ship.engineClass;
     document.getElementById('shipLength').textContent = ship.shipLengthMetres;
     document.getElementById('shipMaxWarp').textContent = ship.maxWarp;
-    document.getElementById('shipCruiseWarp').textContent = ship.cruiseWarp;
+    document.getElementById('shipCruiseWarp').textContent = ship.cruiseEstimated
+        ? `${ship.cruiseWarp} (est.)`
+        : ship.cruiseWarp;
     updateSpeedLabel();
 }
 
