@@ -476,3 +476,20 @@ footer {
     .clock-value { font-size: 1rem; }
     footer { gap: 10px; flex-direction: column; }
 }
+
+input[type="range"] {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    min-height: 32px;
+    accent-color: var(--phosphor);
+    cursor: pointer;
+}
+output, #profilePeak { float: right; color: var(--phosphor); font: .9rem var(--display); }
+#rangeStatus, .profile { font: .8rem/1.5 var(--display); color: var(--phosphor); }
+#rangeStatus.warning { color: var(--amber); }
+.profile { margin: 0; padding: 12px; border: 1px solid var(--line); background: var(--void); }
+.profile svg { display: block; width: 100%; height: 120px; margin-top: 8px; }
+.axis { display: flex; justify-content: space-between; color: var(--ink); font-size: .72rem; }
+#phases { margin-top: 8px; color: var(--amber); }
+.profile { grid-column: 1 / -1; }

@@ -75,6 +75,14 @@
                         <span class="stat-label">Cruise Warp Factor:</span>
                         <span class="stat-value" id="shipCruiseWarp">-</span>
                     </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Max acceleration (est.)</span>
+                        <span class="stat-value" id="shipAcceleration"></span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Max range (est.)</span>
+                        <span class="stat-value" id="shipRange"></span>
+                    </div>
                 </div>
             </div>
 
@@ -103,22 +111,21 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="speedInput">Speed</label>
+                    <label for="speedInput">Target speed <output id="target" for="speedInput"></output></label>
                     <div class="input-group">
-                        <input 
-                            type="number" 
-                            id="speedInput" 
-                            placeholder="Enter warp factor" 
-                            required
-                            min="0"
-                            step="any"
-                        >
-                        <select id="speedMode">
+                        <input type="range" id="speedInput" min="1" step="any">
+                        <select id="speedMode" aria-label="Speed unit">
                             <option value="warp">Warp Factor</option>
                             <option value="c">Speed (c)</option>
                         </select>
                     </div>
-                    <small id="speedHelp">Speed in c = (warp factor)³</small>
+                    <small id="speedHelp"></small>
+                </div>
+                <div class="form-group">
+                    <label for="acceleration">Acceleration factor <output id="rate" for="acceleration"></output></label>
+                    <input type="range" id="acceleration" min="1" step="0.1" value="1">
+                    <small>1× gives maximum range. Higher settings use more fuel.</small>
+                    <div id="rangeStatus" role="status"></div>
                 </div>
 
                 <button type="submit" class="btn-calculate"><span>Run Transit Solution</span></button>
@@ -140,13 +147,23 @@
                         <span class="result-value" id="resultDistanceParamuk"></span>
                     </div>
                     <div class="result-item">
-                        <span class="result-label">Warp Factor</span>
+                        <span class="result-label">Peak Warp Factor</span>
                         <span class="result-value" id="resultWarpFactor"></span>
                     </div>
                     <div class="result-item">
-                        <span class="result-label">Speed (c)</span>
+                        <span class="result-label">Peak Speed (c)</span>
                         <span class="result-value" id="resultSpeed"></span>
                     </div>
+                    <figure class="profile full-width">
+                        <figcaption>Speed (c) over time <span id="profilePeak"></span></figcaption>
+                        <svg viewBox="0 0 400 112" preserveAspectRatio="none" role="img" aria-labelledby="curveDescription">
+                            <title id="curveDescription"></title>
+                            <path stroke="var(--line)" d="M0 6H400M0 31H400M0 56H400M0 81H400M0 106H400M100 6V106M200 6V106M300 6V106"/>
+                            <path id="curve" stroke="var(--phosphor)" stroke-width="2" fill="none"/>
+                        </svg>
+                        <div class="axis"><span>0 h</span><span id="midpoint"></span><span id="arrival"></span></div>
+                        <div id="phases"></div>
+                    </figure>
                     <div class="travel-time-panel full-width">
                         <span class="travel-time-heading">Estimated Travel Time</span>
                         <div class="digital-clock" role="timer" aria-label="Estimated travel time">

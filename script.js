@@ -56,69 +56,50 @@ function calculateWarpFactor(speedInC) {
     return Math.cbrt(speedInC);
 }
 
-/**
- * Get the maximum allowed value for the selected speed mode.
- * @returns {number} Maximum warp factor or maximum speed in c
- */
-function getCurrentShipSpeedLimit() {
-    const ship = STARSHIPS[currentShipIndex];
-    const speedMode = document.getElementById('speedMode').value;
+const field = id => document.getElementById(id);
+const hoursPerYear = 365.25 * 24;
+const format = n => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
 
-    return speedMode === 'warp'
-        ? ship.maxWarp
-        : calculateSpeedInC(ship.maxWarp);
+// A smoothstep ramp 3t² - 2t³ averages half the peak speed.
+// Both ramps together cover peak² / rate in light-hours.
+function solveTransit(distanceLy, targetC, factor) {
+    const rate = 1000 * factor; // Average change in c per hour during each ramp
+    const lightHours = distanceLy * hoursPerYear;
+    const attainable = Math.sqrt(lightHours * rate);
+    const peak = Math.min(targetC, attainable);
+    const ramp = peak / rate;
+    const cruise = targetC >= attainable ? 0 : lightHours / peak - ramp;
+    return { peak, ramp, cruise, hours: 2 * ramp + cruise };
 }
 
-/**
- * Get the selected ship's cruise speed for the selected speed mode.
- * @returns {number} Cruise warp factor or cruise speed in c
- */
-function getCurrentShipCruiseSpeed() {
-    const ship = STARSHIPS[currentShipIndex];
-    const speedMode = document.getElementById('speedMode').value;
-
-    return speedMode === 'warp'
-        ? ship.cruiseWarp
-        : calculateSpeedInC(ship.cruiseWarp);
+function availableRange(ship, factor) {
+    return ship.maxRange / Math.sqrt(factor);
 }
 
-/**
- * Fill the speed input with the selected ship's cruise speed.
- */
-function setSpeedInputToCruise() {
-    document.getElementById('speedInput').value = getCurrentShipCruiseSpeed();
-}
-
-/**
- * Apply the selected ship's maximum speed to the speed input.
- */
-function updateSpeedInputLimit() {
-    if (STARSHIPS.length === 0) return;
-
-    const speedInput = document.getElementById('speedInput');
-    const speedMode = document.getElementById('speedMode').value;
-    const maximum = getCurrentShipSpeedLimit();
-
-    speedInput.max = maximum;
-
-    if (speedInput.value !== '' && Number(speedInput.value) > maximum) {
-        speedInput.value = maximum;
+function drawProfile({ peak, ramp, cruise, hours }) {
+    // Cubic Bézier control points reproduce the same smoothstep used above.
+    if (hours === 0) {
+        field('curve').setAttribute('d', 'M0 106H400');
+        for (const id of ['midpoint', 'arrival', 'profilePeak']) field(id).textContent = '';
+        field('phases').textContent = field('curveDescription').textContent = 'Already at destination';
+        return;
     }
-
-    return speedMode === 'warp'
-        ? `Maximum for this ship: Warp ${maximum}`
-        : `Maximum for this ship: ${maximum.toLocaleString()}c (Warp ${STARSHIPS[currentShipIndex].maxWarp})`;
-}
-
-/**
- * Calculate travel time
- * @param {number} distanceLightYears - Distance in light years
- * @param {number} speedInC - Speed in multiples of c
- * @returns {number} Time in years
- */
-function calculateTravelTime(distanceLightYears, speedInC) {
-    if (speedInC === 0) return Infinity;
-    return distanceLightYears / speedInC;
+    const x = 400 * ramp / hours;
+    field('curve').setAttribute('d', [
+        'M0 106',
+        'C', x / 3, 106, 2 * x / 3, 6, x, 6,
+        'H', 400 - x,
+        'C', 400 - 2 * x / 3, 6, 400 - x / 3, 106, 400, 106
+    ].join(' '));
+    field('profilePeak').textContent = format(peak) + 'c';
+    field('midpoint').textContent = format(hours / 2) + ' h';
+    field('arrival').textContent = format(hours) + ' h';
+    const duration = h => h < 1 / 60 ? '<1 min' : format(h) + ' h';
+    const phases = 'Accelerate ' + duration(ramp) + ' · ' +
+        (cruise > 0 ? 'Cruise ' + duration(cruise) : 'No cruise') +
+        ' · Brake ' + duration(ramp);
+    field('phases').textContent = phases;
+    field('curveDescription').textContent = 'Peak ' + format(peak) + 'c. ' + phases;
 }
 
 /**
@@ -144,43 +125,18 @@ function getTimeComponents(years) {
     return { years: wholeYears, days, hours, minutes };
 }
 
-/**
- * Update the speed input label based on selected mode
- */
-function updateSpeedLabel() {
-    const speedMode = document.getElementById('speedMode').value;
-    const speedLabel = document.getElementById('speedHelp');
-    const inputPlaceholder = document.getElementById('speedInput');
-    const limitText = updateSpeedInputLimit();
-    
-    if (speedMode === 'warp') {
-        speedLabel.textContent = `Speed in c = (warp factor)³. ${limitText}`;
-        inputPlaceholder.placeholder = 'Enter warp factor';
-    } else {
-        speedLabel.textContent = `Warp factor = ∛(speed in c). ${limitText}`;
-        inputPlaceholder.placeholder = 'Enter speed in c';
-    }
+function setSpeedLimit() {
+    const max = STARSHIPS[currentShipIndex].maxWarp;
+    field('speedInput').max = currentSpeedMode === 'warp' ? max : calculateSpeedInC(max);
 }
 
-/**
- * Convert the current speed value when its unit changes.
- */
 function handleSpeedModeChange() {
-    const speedMode = document.getElementById('speedMode').value;
-    const speedInput = document.getElementById('speedInput');
-    const currentSpeed = parseFloat(speedInput.value);
-
-    if (!isNaN(currentSpeed) && currentSpeedMode !== speedMode) {
-        const convertedSpeed = currentSpeedMode === 'warp'
-            ? calculateSpeedInC(currentSpeed)
-            : calculateWarpFactor(currentSpeed);
-
-        // Avoid displaying floating-point noise while retaining useful precision.
-        speedInput.value = Number(convertedSpeed.toFixed(6));
-    }
-
-    currentSpeedMode = speedMode;
-    updateSpeedLabel();
+    const speed = Number(field('speedInput').value);
+    currentSpeedMode = field('speedMode').value;
+    // Change the bounds first so the browser doesn't clamp the converted value.
+    setSpeedLimit();
+    field('speedInput').value = currentSpeedMode === 'warp'
+        ? calculateWarpFactor(speed) : calculateSpeedInC(speed);
     refreshCalculation();
 }
 
@@ -202,7 +158,14 @@ function displayCurrentShip() {
     document.getElementById('shipCruiseWarp').textContent = ship.cruiseEstimated
         ? `${ship.cruiseWarp} (est.)`
         : ship.cruiseWarp;
-    updateSpeedLabel();
+    field('shipAcceleration').textContent = ship.maxAccelerationFactor + '×';
+    field('shipRange').textContent = format(ship.maxRange) + ' LY';
+    field('acceleration').max = ship.maxAccelerationFactor;
+    field('acceleration').value = 1;
+    setSpeedLimit();
+    field('speedInput').value = currentSpeedMode === 'warp'
+        ? ship.cruiseWarp : calculateSpeedInC(ship.cruiseWarp);
+    refreshCalculation();
 }
 
 /**
@@ -211,8 +174,6 @@ function displayCurrentShip() {
 function nextShip() {
     currentShipIndex = (currentShipIndex + 1) % STARSHIPS.length;
     displayCurrentShip();
-    setSpeedInputToCruise();
-    refreshCalculation();
 }
 
 /**
@@ -221,68 +182,40 @@ function nextShip() {
 function prevShip() {
     currentShipIndex = (currentShipIndex - 1 + STARSHIPS.length) % STARSHIPS.length;
     displayCurrentShip();
-    setSpeedInputToCruise();
-    refreshCalculation();
 }
 
-/**
- * Hide a result that no longer matches the current form values.
- */
-function hideResult() {
-    document.getElementById('result').classList.add('hidden');
-}
-
-/**
- * Recalculate without interrupting the user while they edit a field.
- */
 function refreshCalculation() {
-    if (hasCalculatedTrip) {
-        calculateTrip({ showErrors: false });
-    }
-}
+    const ship = STARSHIPS[currentShipIndex];
+    const factor = Number(field('acceleration').value);
+    const range = availableRange(ship, factor);
+    const speed = Number(field('speedInput').value);
+    const warpMode = currentSpeedMode === 'warp';
+    const targetC = warpMode ? calculateSpeedInC(speed) : speed;
+    field('target').textContent = warpMode ? 'Wp ' + format(speed) : format(speed) + 'c';
+    field('speedHelp').textContent = (warpMode ? format(targetC) + 'c' : 'Wp ' + format(calculateWarpFactor(speed))) +
+        ' · Maximum Wp ' + ship.maxWarp;
+    field('rate').textContent = factor.toFixed(1) + '×';
 
-/**
- * Main calculation and display
- */
-function calculateTrip({ showErrors = true } = {}) {
-    const distance = parseFloat(document.getElementById('distance').value);
-    const distanceUnit = document.getElementById('distanceUnit').value;
-    const speedMode = document.getElementById('speedMode').value;
-    const speedInput = parseFloat(document.getElementById('speedInput').value);
-    const maximumSpeedInput = getCurrentShipSpeedLimit();
-    
-    // Validate inputs
-    if (isNaN(distance) || isNaN(speedInput) || distance < 0 || speedInput <= 0) {
-        hideResult();
-        if (showErrors) alert('Please enter valid positive numbers');
-        return false;
-    }
-
-    if (speedInput > maximumSpeedInput) {
-        hideResult();
-        const unit = speedMode === 'warp' ? 'warp' : 'c';
-        if (showErrors) {
-            alert(`The selected ship's maximum speed is ${maximumSpeedInput.toLocaleString()} ${unit}.`);
-        }
-        return false;
-    }
-    
-    // Convert to Earth light years
-    const distanceEarthLy = convertToEarthLightYears(distance, distanceUnit);
+    const distanceEarthLy = convertToEarthLightYears(Number(field('distance').value), field('distanceUnit').value);
     const distanceParamukLy = convertToParamukLightYears(distanceEarthLy);
-    
-    // Calculate speed in c and warp factor based on input mode
-    let speedInC, warpFactor;
-    if (speedMode === 'warp') {
-        warpFactor = speedInput;
-        speedInC = calculateSpeedInC(warpFactor);
-    } else {
-        speedInC = speedInput;
-        warpFactor = calculateWarpFactor(speedInC);
+    const exceeded = distanceEarthLy > range + 1e-9;
+    const status = field('rangeStatus');
+    status.classList.toggle('warning', exceeded);
+    status.textContent = 'Available range: ' + format(range) + ' Earth LY' +
+        (exceeded ? (distanceEarthLy > ship.maxRange + 1e-9
+            ? ' · Out of range even at 1×. Shorten the trip or change ships.'
+            : ' · Out of range. Reduce acceleration.') : '');
+
+    if (!hasCalculatedTrip || exceeded || field('distance').value === '' || !Number.isFinite(distanceEarthLy) || distanceEarthLy < 0) {
+        field('result').classList.add('hidden');
+        return;
     }
-    
-    // Perform travel time calculation
-    const travelTime = calculateTravelTime(distanceEarthLy, speedInC);
+
+    const profile = solveTransit(distanceEarthLy, targetC, factor);
+    drawProfile(profile);
+    const speedInC = profile.peak;
+    const warpFactor = calculateWarpFactor(speedInC);
+    const travelTime = profile.hours / hoursPerYear;
     const time = getTimeComponents(travelTime);
     
     // Display results - always show both warp factor and speed in c
@@ -296,30 +229,21 @@ function calculateTrip({ showErrors = true } = {}) {
     document.getElementById('resultMinutes').textContent = String(time.minutes).padStart(2, '0');
     
     // Show result section
-    document.getElementById('result').classList.remove('hidden');
-    hasCalculatedTrip = true;
-    return true;
+    field('result').classList.remove('hidden');
 }
 
 // Event listeners
-document.getElementById('calculatorForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    calculateTrip();
+field('calculatorForm').addEventListener('submit', event => {
+    event.preventDefault();
+    hasCalculatedTrip = true;
+    refreshCalculation();
 });
-
-document.getElementById('speedMode').addEventListener('change', handleSpeedModeChange);
-
-document.getElementById('distance').addEventListener('input', refreshCalculation);
-document.getElementById('distanceUnit').addEventListener('change', refreshCalculation);
-document.getElementById('speedInput').addEventListener('input', refreshCalculation);
-
-document.getElementById('nextShip').addEventListener('click', nextShip);
-document.getElementById('prevShip').addEventListener('click', prevShip);
-
-// Initialize on page load
-window.addEventListener('DOMContentLoaded', function() {
-    currentSpeedMode = document.getElementById('speedMode').value;
-    updateSpeedLabel();
-    displayCurrentShip();
-    setSpeedInputToCruise();
-});
+field('speedMode').addEventListener('change', handleSpeedModeChange);
+field('distanceUnit').addEventListener('change', refreshCalculation);
+for (const id of ['distance', 'speedInput', 'acceleration']) {
+    field(id).addEventListener('input', refreshCalculation);
+}
+field('nextShip').addEventListener('click', nextShip);
+field('prevShip').addEventListener('click', prevShip);
+currentSpeedMode = field('speedMode').value;
+displayCurrentShip();

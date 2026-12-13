@@ -20,6 +20,8 @@ const STARSHIPS = [
         shipLengthMetres: "42m",
         maxWarp: 5,
         cruiseWarp: 2,
+        maxAccelerationFactor: 1.2,
+        maxRange: 10,
         image: "ships/sg_sc1.png"
     },
     {
@@ -31,6 +33,8 @@ const STARSHIPS = [
         shipLengthMetres: "41m",
         maxWarp: 25,
         cruiseWarp: 20,
+        maxAccelerationFactor: 3,
+        maxRange: 250,
         image: "ships/psy_courier_ship.png"
     },
     {
@@ -42,6 +46,8 @@ const STARSHIPS = [
         shipLengthMetres: "150m",
         maxWarp: 20,
         cruiseWarp: 16,
+        maxAccelerationFactor: 1.5,
+        maxRange: 500,
         image: "ships/psy_protrak.png"
     },
     {
@@ -53,6 +59,8 @@ const STARSHIPS = [
         shipLengthMetres: "75m",
         maxWarp: 50,
         cruiseWarp: 40,
+        maxAccelerationFactor: 2,
+        maxRange: 1200,
         image: "ships/psy_breadbox.png"
     },
     {
@@ -64,6 +72,8 @@ const STARSHIPS = [
         shipLengthMetres: "50m",
         maxWarp: 60,
         cruiseWarp: 50,
+        maxAccelerationFactor: 5,
+        maxRange: 2000,
         image: "ships/tsi_general_mk1.png"
     },
     // Original configurations from the lore fact files. Cruise is estimated at 80% of maximum warp.
@@ -77,6 +87,8 @@ const STARSHIPS = [
         maxWarp: 100,
         cruiseWarp: 80,
         cruiseEstimated: true,
+        maxAccelerationFactor: 4,
+        maxRange: 8000,
         image: "ships/trs_rangerpolis.png"
     },
     {
@@ -89,6 +101,8 @@ const STARSHIPS = [
         maxWarp: 300,
         cruiseWarp: 240,
         cruiseEstimated: true,
+        maxAccelerationFactor: 10,
+        maxRange: 20000,
         image: "ships/ccd_black_diamond.png"
     },
     {
@@ -101,6 +115,8 @@ const STARSHIPS = [
         maxWarp: 385,
         cruiseWarp: 308,
         cruiseEstimated: true,
+        maxAccelerationFactor: 6,
+        maxRange: 100000,
         image: "ships/cdf_capricorn_i.png"
     }
 ];
